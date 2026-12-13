@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운석장면기념사업회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="hero"><div class="wrap">
+  <div class="seal" aria-hidden="true">雲石</div>
+  <img class="portrait" src="images/portrait.jpg" alt="장면 선생" onerror="this.remove()">
+  <div class="hero-text">
+    <p class="hanja">雲石 張勉</p>
+    <h1>운석 장면 선생</h1>
+    <p class="years">1899 ~ 1966</p>
+    <blockquote>운석 장면 선생의 선구자적 삶과 이상은<br>오늘날 우리가 나아갈 방향을 새롭게 일깨워 주는 거울입니다.</blockquote>
+  </div>
+  <a class="chair-card" href="about.html">
+    <div class="photo"><img src="images/chairman.jpg" alt="" onerror="this.remove()"></div>
+    <p>이사장 한홍순</p><span>인사말 보기</span>
+  </a>
+</div></div>
+<div class="wrap">
+  <section class="cards shortcuts">
+    <a class="card" href="about.html"><h3>사업회 소개</h3><p>인사말, 연혁, 조직</p></a>
+    <a class="card" href="disclosure.html"><h3>기부금 공개</h3><p>연도별 모금액·활용실적과 증빙</p></a>
+    <a class="card" href="support.html"><h3>후원 안내</h3><p>후원 계좌, 기부금 영수증 발급</p></a>
+  </section>
+  <section class="two">
+    <div><h2>자료·소식</h2><ul class="list compact" id="recent"></ul><a class="more" href="news.html">전체 보기</a></div>
+    <div class="box"><h2>기부금 공개</h2><div id="latest"></div><a class="btn" href="disclosure.html">자세히 보기</a></div>
+  </section>
+</div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/layout.js"></script>
+<script>
+document.getElementById('recent').innerHTML = postsByDate().slice(0, 5).map(function (p) {
+  return '<li><span class="tag">' + esc(p.tag) + '</span><a class="title" href="' + esc(p.link) + '">' +
+    esc(p.title) + '</a><span class="date">' + p.date + '</span></li>';
+}).join('');
+var d = DISCLOSURES[0];
+document.getElementById('latest').innerHTML = '<table><thead><tr><th>' + d.year + '년</th><th class="num">금액(원)</th></tr></thead><tbody>' +
+  [['수입', d.income], ['지출', d.expense], ['차기 이월', d.next]].map(function (r) {
+    return '<tr><th>' + r[0] + '</th><td class="num">' + won(r[1]) + '</td></tr>';
+  }).join('') + '</tbody></table>';
+</script>
+</body>
+</html>

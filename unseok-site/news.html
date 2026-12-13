@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료·소식 | 운석장면기념사업회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="title-band"><div class="wrap"><h1>자료·소식</h1><p>사단법인 운석장면기념사업회</p></div></div>
+<div class="wrap">
+  <section>
+    <div class="filters" id="filters"></div>
+    <ul class="list" id="posts"></ul>
+  </section>
+</div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/layout.js"></script>
+<script>
+var tags = ['전체', '기부금', '공지', '언론·연구'];
+function render(tag) {
+  document.getElementById('filters').innerHTML = tags.map(function (t) {
+    return '<button type="button" aria-pressed="' + (t === tag) + '" data-tag="' + t + '">' + t + '</button>';
+  }).join('');
+  document.getElementById('posts').innerHTML = postsByDate().filter(function (p) {
+    return tag === '전체' || p.tag === tag;
+  }).map(function (p) {
+    var out = p.link.indexOf('http') === 0;
+    return '<li><span class="tag">' + esc(p.tag) + '</span><span class="title">' + esc(p.title) +
+      '</span><span class="date">' + p.date + '</span>' + (p.body ? '<p>' + esc(p.body) + '</p>' : '<br>') +
+      '<a class="more" href="' + esc(p.link) + '"' + (out ? ' target="_blank" rel="noopener">원문 보기' : '>자세히 보기') + '</a></li>';
+  }).join('');
+}
+document.getElementById('filters').addEventListener('click', function (e) {
+  var t = e.target.getAttribute('data-tag');
+  if (!t) return;
+  render(t);
+  document.querySelector('[data-tag="' + t + '"]').focus();
+});
+render('전체');
+</script>
+</body>
+</html>

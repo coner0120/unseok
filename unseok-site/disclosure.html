@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기부금 공개 | 운석장면기념사업회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="title-band"><div class="wrap"><h1>기부금 공개</h1><p>보내주신 기부금의 모금액과 사용 내역을 연도별로 공개합니다.</p></div></div>
+<div class="wrap">
+  <section>
+    <h2>연도별 기부금 모금액 및 활용실적</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>사업연도</th><th class="num">전기 이월</th><th class="num">수입</th><th class="num">지출</th><th class="num">차기 이월</th><th>게시일</th><th>자료</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table></div>
+    <p class="note">단위: 원. "명세서 참고"는 명세서 원본을 확인한 뒤 숫자를 채울 칸입니다. 같은 내용을 <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a> 공익법인 공시에도 게시합니다.</p>
+  </section>
+  <section>
+    <h2>연도별 지출 내역</h2>
+    <p class="note" style="margin:0 0 14px">연간 기부금 모금액 및 활용실적 명세서의 "연도별 지출 명세"를 옮긴 것입니다.</p>
+    <div class="filters" id="years"></div>
+    <div id="detail"></div>
+  </section>
+  <section id="reports">
+    <h2>결산·공시 보고서</h2>
+    <ul class="list" id="report-list"></ul>
+  </section>
+  <section id="ledger" hidden>
+    <h2>입출금 내역</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>날짜</th><th>내용</th><th class="num">입금</th><th class="num">출금</th><th class="num">잔액</th><th>증빙</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+    </table></div>
+  </section>
+  <section class="box">
+    <h3>공시 관련 안내</h3>
+    <ul class="plain">
+      <li>사단법인 운석장면기념사업회는 2012년 12월 31일 공익법인등으로 지정되었습니다.</li>
+      <li>자료에 잘못된 부분이 있으면 원래 게시물은 그대로 두고 수정공시를 따로 올립니다.</li>
+      <li>문의: 02-733-3066</li>
+    </ul>
+  </section>
+</div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/layout.js"></script>
+<script>
+function fileLink(file, label) { return '<a href="' + encodeURI(file) + '" target="_blank" rel="noopener">' + esc(label) + '</a>'; }
+function num(n) { return '<td class="num">' + won(n) + '</td>'; }
+
+document.getElementById('summary').innerHTML = DISCLOSURES.map(function (d) {
+  var docs = d.docs.map(function (f) { return fileLink(f.file, f.label); });
+  (d.corrections || []).forEach(function (c) {
+    var text = '수정공시 ' + c.date + (c.text ? ': ' + c.text : '');
+    docs.push(c.file ? fileLink(c.file, text) : esc(text));
+  });
+  return '<tr><th>' + d.year + '</th>' + num(d.carry) + num(d.income) + num(d.expense) + num(d.next) +
+    '<td>' + d.posted + '</td><td class="docs">' + (docs.join('') || '-') + '</td></tr>';
+}).join('');
+
+function showYear(year) {
+  document.getElementById('years').innerHTML = DISCLOSURES.map(function (d) {
+    return '<button type="button" aria-pressed="' + (d.year === year) + '" data-year="' + d.year + '">' + d.year + '년</button>';
+  }).join('');
+  var d = DISCLOSURES.filter(function (x) { return x.year === year; })[0];
+  var box = document.getElementById('detail');
+  if (!d.items.length) { box.innerHTML = '<p>명세서 참고</p>'; return; }
+  var sum = d.items.reduce(function (s, i) { return s + i.amount; }, 0);
+  box.innerHTML = '<table><thead><tr><th>지출 목적</th><th class="num">금액(원)</th></tr></thead><tbody>' +
+    d.items.map(function (i) {
+      return '<tr><td>' + esc(i.name) + (i.memo ? '<div class="note">' + esc(i.memo) + '</div>' : '') + '</td>' + num(i.amount) + '</tr>';
+    }).join('') + '</tbody><tfoot><tr><th>합계</th>' + num(sum) + '</tr></tfoot></table>';
+}
+document.getElementById('years').addEventListener('click', function (e) {
+  var y = e.target.getAttribute('data-year');
+  if (!y) return;
+  showYear(Number(y));
+  document.querySelector('[data-year="' + y + '"]').focus();
+});
+showYear(DISCLOSURES[0].year);
+
+document.getElementById('report-list').innerHTML = REPORTS.map(function (r) {
+  return '<li><span class="title" style="margin-left:0">' + (r.file ? fileLink(r.file, r.title) : esc(r.title)) +
+    '</span> <span class="date">' + r.date + '</span></li>';
+}).join('');
+
+if (LEDGER.length) {
+  var balance = 0;
+  document.getElementById('ledger').hidden = false;
+  document.getElementById('ledger-body').innerHTML = LEDGER.slice()
+    .sort(function (a, b) { return a.date.localeCompare(b.date); })
+    .map(function (l) {
+      balance += (l.income || 0) - (l.expense || 0);
+      return '<tr><td>' + l.date + '</td><td>' + esc(l.desc) + '</td>' + num(l.income || 0) + num(l.expense || 0) + num(balance) +
+        '<td>' + (l.proof ? fileLink(l.proof, '보기') : '-') + '</td></tr>';
+    }).join('');
+}
+</script>
+</body>
+</html>
